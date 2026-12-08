@@ -485,6 +485,10 @@ class FloatWindow:
 
 
 def run_gui(port):
+    if sys.platform == "darwin":
+        print("float: the floating window is not on macOS yet; use the dashboard's compact view (key C)",
+              file=sys.stderr)
+        return 1
     if not os.environ.get("DISPLAY"):
         print("float: no display ($DISPLAY is not set); the floating window needs a desktop session",
               file=sys.stderr)

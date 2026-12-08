@@ -55,20 +55,26 @@ claude plugin install oncue@oncue
 
 (Inside a session: `/plugin marketplace add khawarr404/oncue`.)
 
-## 2. One-time setup (live mode, Linux)
+## 2. One-time setup (live mode, Linux or macOS)
+
+macOS only, first: `brew install ffmpeg blackhole-2ch`, restart, then make a Multi-Output Device with your
+speakers or headphones and BlackHole and choose it as the sound output for calls. The steps are in
+[platforms.md](../skills/oncue/references/platforms.md#macos). macOS cannot record the speaker output
+without this.
 
 ```bash
 skills/oncue/scripts/setup.sh
 ```
 
-It checks for `pw-record`, creates a Python environment in `~/oncue/.venv` (with `uv` if you have
+It checks for the recorder (`pw-record` on Linux; `ffmpeg` and the BlackHole device on macOS), creates a Python environment in `~/oncue/.venv` (with `uv` if you have
 it), downloads the `small.en` speech model (about 1.5 GB in total) and creates your data folder with a
 cheat-sheet template. Safe to run again. Your agent runs it for you on first use if you skip this.
 
 Check your system first if unsure:
 
 ```bash
-command -v pw-record notify-send python3
+command -v pw-record notify-send python3                  # Linux
+command -v ffmpeg python3; ffmpeg -f avfoundation -list_devices true -i "" 2>&1 | grep -i blackhole   # macOS
 ```
 
 ## 3. Fill your cheat sheet
@@ -143,7 +149,7 @@ window; position, size, opacity and compact are remembered in `~/oncue/float.jso
 retrying. `python3 skills/oncue/scripts/float.py --check` prints what it would show, without a window.
 
 It needs a desktop session and Python's tkinter (Debian/Ubuntu: `sudo apt install python3-tk`). On GNOME
-with Wayland it runs through XWayland. The buttons use the dashboard's per-start token, which the
+with Wayland it runs through XWayland. It is not on macOS yet; use the dashboard's compact view (`C`) there. The buttons use the dashboard's per-start token, which the
 dashboard writes to `~/oncue/run/dashboard.token` (readable only by you, removed when it stops).
 
 ### Claude Code

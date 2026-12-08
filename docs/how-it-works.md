@@ -4,7 +4,7 @@
 
 | Script | Job |
 |---|---|
-| `listen.py` | Records speakers (`THEM`) and mic (`ME`) with `pw-record`, cuts speech at 0.7 s pauses, transcribes each piece with faster-whisper, appends `[HH:MM:SS] THEM: text` to `transcript.txt`. |
+| `listen.py` | Records speakers (`THEM`) and mic (`ME`) with `pw-record` (Linux) or `ffmpeg` (macOS, from a loopback device), cuts speech at 0.7 s pauses, transcribes each piece with faster-whisper, appends `[HH:MM:SS] THEM: text` to `transcript.txt`. |
 | `watch.sh` | Follows the transcript and prints lines that are questions for you; appends them to `questions.log`. |
 | `next-question.sh` | Blocking "give me the next question" for agents that cannot stream output. Keeps a read position per meeting. |
 | `notify.sh` | Desktop pop-up and append to `answers.md`. |
@@ -86,4 +86,5 @@ after a benchmark on an Intel Core Ultra 7 155H laptop (no GPU) with jargon-heav
 
 - The transcript cannot tell individual people apart: everyone through the speakers is `THEM`.
 - Speech-to-text mishears names and jargon. Add them to `vocab.txt` and `name.txt`.
-- Linux with PipeWire only for live mode, for now.
+- Live mode needs Linux with PipeWire, or macOS with ffmpeg and a loopback device (BlackHole). No Windows yet.
+- macOS: no floating window yet.

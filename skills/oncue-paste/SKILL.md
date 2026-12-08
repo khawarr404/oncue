@@ -6,7 +6,7 @@ description: Fast talking points during a live meeting, client call or interview
 # OnCue (paste mode)
 
 The user is in a live meeting. They paste a question, or a rough transcript of what was just said, often with
-typos. Speed and brevity matter more than completeness. (On Linux with PipeWire, the `oncue` skill
+typos. Speed and brevity matter more than completeness. (On Linux with PipeWire or on macOS, the `oncue` skill
 can listen to the call by itself instead.)
 
 ## Setup (first message)

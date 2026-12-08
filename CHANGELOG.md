@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- macOS support for live mode. `listen.py` records with `ffmpeg -f avfoundation`: the call's sound from a
+  loopback device (BlackHole, through a Multi-Output Device) and the microphone. One-time audio steps are in
+  `references/platforms.md`. `setup.sh` and the listener say plainly when ffmpeg or the device is missing,
+  and `up.sh` reports at once when the listener could not start. Pop-ups use `osascript`. New settings:
+  `ONCUE_AUDIO`, `ONCUE_MAC_SPEAKER`, `ONCUE_MAC_MIC`. The floating window is not on macOS yet.
+- The scripts no longer need GNU tools: `watch.sh` works without `tail --pid` and with the BSD awk and
+  `wc` that macOS ships.
+- Tests for the macOS paths with stand-in `ffmpeg`, `osascript` and `tail`; CI also runs on macOS.
 - The name is written OnCue in the docs, dashboard, floating window and notifications. Commands, the
   skill names, paths (`~/oncue`), `ONCUE_*` variables and the repo URL stay lowercase.
 

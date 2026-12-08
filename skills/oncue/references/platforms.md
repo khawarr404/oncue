@@ -1,11 +1,48 @@
 # Platforms
 
-The bundled scripts support **Linux with PipeWire** (most current distributions: Ubuntu 22.10+, Fedora 34+).
-They capture the speaker output with `pw-record -P '{ stream.capture.sink=true }'` and the mic with `pw-record`.
+The bundled scripts support **Linux with PipeWire** (most current distributions: Ubuntu 22.10+, Fedora 34+)
+and **macOS** (with ffmpeg and a loopback audio device; new, reports welcome).
 
-Not supported yet (roadmap; contributions welcome, see CONTRIBUTING.md in the repository):
-- **macOS:** install BlackHole (virtual audio device), route the call's output through a Multi-Output Device,
-  record with `ffmpeg -f avfoundation -i ":BlackHole 2ch"`; pop-ups with `osascript -e 'display notification ...'`.
+- Linux: the speaker output is captured with `pw-record -P '{ stream.capture.sink=true }'` and the mic with
+  `pw-record`.
+- macOS: both are captured with `ffmpeg -f avfoundation`, after the one-time audio setup below.
+
+## macOS
+
+macOS cannot record what the speakers play. The call's sound must also go to a loopback device: a virtual
+input that carries whatever is played into it. The scripts expect
+[BlackHole](https://github.com/ExistentialAudio/BlackHole) (free, open source) and record it with
+`ffmpeg -f avfoundation -i ":BlackHole 2ch"`; the mic is `-i ":default"` (the system input).
+
+One-time setup. Steps 2 to 4 are done by the user by hand; an agent cannot do them:
+
+1. `brew install ffmpeg blackhole-2ch`, then restart the Mac (the BlackHole installer needs it).
+2. Open **Audio MIDI Setup** (Applications > Utilities). Click **+** at the bottom left and choose
+   **Create Multi-Output Device**. Tick your speakers or headphones and **BlackHole 2ch**. Keep the speakers
+   or headphones as the primary (clock) device and tick **Drift Correction** for BlackHole.
+3. Before a call, make the Multi-Output Device the sound output (System Settings > Sound > Output, or the
+   sound menu in the menu bar). You hear the call as before and BlackHole gets a copy.
+4. On the first start macOS asks whether your terminal app (Terminal, iTerm, VS Code, ...) may use the
+   microphone. Allow it: recording BlackHole counts as a microphone too. To change it later: System
+   Settings > Privacy & Security > Microphone.
+
+Good to know:
+
+- The volume keys do not work while a Multi-Output Device is the output (a macOS limit). Set the volume
+  before you switch, or per device in Audio MIDI Setup.
+- A call app with its own speaker setting (Zoom, Teams) must play to the system output or to the
+  Multi-Output Device, not straight to the headphones.
+- Other devices: `ONCUE_MAC_SPEAKER` names the loopback device (default `BlackHole 2ch`), `ONCUE_MAC_MIC`
+  the microphone (default `default`). List the names with `ffmpeg -f avfoundation -list_devices true -i ""`.
+- Pop-ups use `osascript` (Notification Centre). macOS may hide notifications while you share your screen;
+  the dashboard always shows the answer.
+- The floating answer window is not on macOS yet. Use the dashboard's compact view (`C`) in a small
+  browser window beside the call.
+- `ONCUE_AUDIO` (`pipewire` or `avfoundation`) overrides the recorder picked from the system.
+
+## Not supported yet
+
+Roadmap; contributions welcome, see CONTRIBUTING.md in the repository:
 - **Windows:** record speaker output with WASAPI loopback (`soundcard` or `pyaudiowpatch` Python packages);
   pop-ups with a toast library (`win11toast`).
 - **PulseAudio-only Linux:** `parec -d @DEFAULT_SINK@.monitor --rate 16000 --channels 1 --format s16le`.

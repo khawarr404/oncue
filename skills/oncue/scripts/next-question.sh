@@ -21,7 +21,7 @@ OFFSET_FILE="$(dirname "$F")/.read_offset"
 read_new() {
   local done total
   done=$(cat "$OFFSET_FILE" 2>/dev/null || echo 0)
-  total=0; [ -f "$QLOG" ] && total=$(wc -l < "$QLOG")
+  total=0; [ -f "$QLOG" ] && total=$(wc -l < "$QLOG" | tr -d ' ')
   if [ "$total" -gt "$done" ]; then
     tail -n +"$((done + 1))" "$QLOG" | head -n "$((total - done))" | sed 's/^/QUESTION /'
     echo "$total" > "$OFFSET_FILE"

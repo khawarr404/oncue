@@ -39,7 +39,8 @@ start_dashboard() {
 
 # --- dashboard token file ---
 start_dashboard
-[ "$(stat -c %a "$TOK" 2>/dev/null)" = 600 ] && pass "token file: mode 0600" || fail "token file: mode $(stat -c %a "$TOK" 2>/dev/null)"
+# (ls, not stat: GNU and BSD stat take different options.)
+[ "$(ls -l "$TOK" 2>/dev/null | cut -c1-10)" = "-rw-------" ] && pass "token file: mode 0600" || fail "token file: mode $(ls -l "$TOK" 2>/dev/null | cut -c1-10)"
 TOKEN=$(cat "$TOK")
 PAGE_TOKEN=$(curl -s "$URL/" | sed -n 's/.*name="oncue-token" content="\([^"]*\)".*/\1/p')
 [ -n "$TOKEN" ] && [ "$TOKEN" = "$PAGE_TOKEN" ] && pass "token file: same token as the page" || fail "token file: differs from page"

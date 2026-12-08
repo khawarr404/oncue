@@ -9,7 +9,7 @@ Help the user during a live call: listen through a local transcript, suggest ans
 them, and write notes afterwards. Speech is transcribed on the user's machine and audio never leaves it; only transcript text you read
 goes to your model.
 
-Supported: Linux with PipeWire (audio capture). Works in any agent that can run shell commands: Claude Code,
+Supported: Linux with PipeWire, and macOS with ffmpeg and a loopback device (audio capture). Works in any agent that can run shell commands: Claude Code,
 Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf and others.
 
 Paths: scripts are in this skill's `scripts/` folder (call it `$SKILL`). The user's data lives in
@@ -22,9 +22,15 @@ optional `topics.txt` (project words; a question with one of them always alerts)
 ## First run (setup)
 
 If `$ONCUE_HOME/.venv` does not exist, run `$SKILL/scripts/setup.sh` (installs faster-whisper,
-downloads the speech model, about 1.5 GB). It supports Linux with PipeWire; on other systems explain what
-is missing using `references/platforms.md` rather than improvising audio capture, and offer the
-`oncue-paste` skill instead (the user pastes questions; works on any system).
+downloads the speech model, about 1.5 GB). It supports Linux with PipeWire and macOS; on other systems
+explain what is missing using `references/platforms.md` rather than improvising audio capture, and offer
+the `oncue-paste` skill instead (the user pastes questions; works on any system).
+
+macOS cannot record the speaker output by itself. If setup or start says `MISSING` or notes that the
+loopback device was not found, give the user the steps in `references/platforms.md` (install ffmpeg and
+BlackHole, make a Multi-Output Device, choose it as the sound output, allow the microphone for the terminal
+app). They do these by hand; do not try to change their audio devices yourself. There is no floating
+window on macOS yet: offer the dashboard's compact view.
 
 Then make the cheat sheet useful, because suggested answers can only be as good as it is: if `CONTEXT.md`
 is still the template, offer to fill it from what you already know about the user's project (this

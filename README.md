@@ -31,7 +31,8 @@ Copilot, Windsurf** and any other agent that can run shell commands.
 - **Floating answer window** (`up.sh --float`): a small always-on-top window that shows the latest
   suggested answer and the question it answers, so you can read it while looking at the call. Same quick
   actions and keys as the dashboard, a mode menu, Copy, compact (`C`, answer only) and an opacity slider
-  (`+` / `-`) for comfort. It's a normal window and appears in screen shares like any other.
+  (`+` / `-`) for comfort. It's a normal window and appears in screen shares like any other. Linux only
+  for now.
 - **Quick actions** on the dashboard, also in compact view: **Answer** (`A`, the latest thing they asked,
   even if no alert fired), **Clarify** (`K`, what they just asked in plain words), **Recap** (`R`, the last
   5 minutes in bullets), **Follow-up** (`F`, good questions to ask them).
@@ -47,7 +48,7 @@ Copilot, Windsurf** and any other agent that can run shell commands.
 - **Meeting notes** at the end: summary, decisions, actions with owners, open questions, and every
   question you were asked.
 - **Learns your vocabulary**: names and jargon in `vocab.txt` steer the speech model's spelling.
-- **Paste mode** (`oncue-paste`) for macOS, Windows or plain chat apps: paste a question, get
+- **Paste mode** (`oncue-paste`) for Windows or plain chat apps: paste a question, get
   talking points in under 120 words.
 - Small and hackable: bash, awk and a few standard-library Python files. No cloud service, no account,
   MIT licence.
@@ -56,13 +57,14 @@ Copilot, Windsurf** and any other agent that can run shell commands.
 
 | | Live mode (`oncue`) | Paste mode (`oncue-paste`) |
 |---|---|---|
-| OS | **Linux with PipeWire** (Ubuntu 22.10+, Fedora 34+, most current distros) | Any |
-| Tools | Python 3.10+, `pw-record`; optional `notify-send`, `uv`, tkinter (`python3-tk`, floating window) | None |
+| OS | **Linux with PipeWire** (Ubuntu 22.10+, Fedora 34+, most current distros) or **macOS** (new) | Any |
+| Tools | Python 3.10+. Linux: `pw-record`; optional `notify-send`, tkinter (`python3-tk`, floating window). macOS: `ffmpeg` and [BlackHole](https://github.com/ExistentialAudio/BlackHole). Optional `uv` | None |
 | Disk | About 1.5 GB (Python packages + `small.en` speech model) | None |
 | Agent | Any agent that runs shell commands | Any chat agent |
 
-macOS and Windows audio capture are on the [roadmap](skills/oncue/references/platforms.md).
-Help wanted: see [CONTRIBUTING.md](CONTRIBUTING.md).
+macOS cannot record the speaker output by itself, so it needs a one-time audio step (BlackHole and a
+Multi-Output Device): see [platforms.md](skills/oncue/references/platforms.md#macos). Windows audio capture
+is on the roadmap there. Help wanted: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Quick start
 
@@ -72,6 +74,9 @@ cd oncue
 ./install.sh                                   # links the skills into ~/.claude/skills and ~/.agents/skills
 skills/oncue/scripts/setup.sh         # one time: Python env + speech model
 ```
+
+On macOS first run `brew install ffmpeg blackhole-2ch`, restart, and make a Multi-Output Device
+([steps](skills/oncue/references/platforms.md#macos)).
 
 Then, in your agent:
 
@@ -117,12 +122,13 @@ Everything lives in `~/oncue` (change with `ONCUE_HOME`):
 
 ```
 speakers ─┐                     ┌─> transcript.txt ─> watch.sh ─> questions.log ─┬─> agent (or answer.py) writes answer
-          ├─ pw-record ─> listen.py (faster-whisper)                            │    └─> notify.sh: pop-up + answers.md
+          ├─ recorder ──> listen.py (faster-whisper)                            │    └─> notify.sh: pop-up + answers.md
 mic ──────┘                                                                     └─> dashboard.py (127.0.0.1:8765)
                                                                                       └─> float.py (always-on-top window)
 dashboard quick actions (Answer, Clarify, Recap, Follow-up) ─> "ACTION: recap" lines in transcript.txt
 ```
 
+The recorder is `pw-record` on Linux and `ffmpeg` on macOS (where `speakers` means the loopback device).
 More in [docs/how-it-works.md](docs/how-it-works.md): alert rules, speech model benchmark, settings.
 
 ## Settings
@@ -136,6 +142,9 @@ More in [docs/how-it-works.md](docs/how-it-works.md): alert rules, speech model 
 | `ONCUE_PORT` | `8765` | Dashboard port (the floating window uses it too) |
 | `ONCUE_NAME` | from `name.txt` | Override the name list (`Sam|Sem`) |
 | `ONCUE_NO_POPUP` | unset | Set to skip desktop pop-ups |
+| `ONCUE_AUDIO` | by system | Recorder: `pipewire` (Linux) or `avfoundation` (macOS) |
+| `ONCUE_MAC_SPEAKER` | `BlackHole 2ch` | macOS: the loopback device that carries the call's sound |
+| `ONCUE_MAC_MIC` | `default` | macOS: the microphone (`default` is the system input) |
 | `ONCUE_PROVIDER` | `ollama` | Answerer (`up.sh --answer`): `ollama`, `anthropic` or `openai` |
 | `ONCUE_LLM_MODEL` | `llama3.2` / `claude-haiku-5-5` / `gpt-4o-mini` | Answerer model (default per provider) |
 | `ONCUE_OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama server |
@@ -183,8 +192,8 @@ See [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Contributing
 
-Contributions are welcome, especially macOS and Windows audio capture and reports from Cursor, Codex,
-Gemini CLI, Copilot and Windsurf users.
+Contributions are welcome, especially Windows audio capture, the floating window on macOS, and reports
+from macOS, Cursor, Codex, Gemini CLI, Copilot and Windsurf users.
 
 1. **Fork** this repo and create a branch.
 2. Make your change and run `bash tests/run.sh` (no microphone or speech model needed).

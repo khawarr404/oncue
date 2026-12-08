@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests against a fake meeting: no microphone, PipeWire or speech model needed.
+# Tests against a fake meeting: no microphone, PipeWire, ffmpeg or speech model needed. Runs on Linux and macOS.
 # Runs in a temporary ONCUE_HOME, so your real data is never touched.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -93,5 +93,8 @@ bash "$REPO/tests/test_answer.sh" || FAIL=1
 
 # 9. Floating answer window: dashboard token file, local client POSTs, float.py logic (window only with a display).
 bash "$REPO/tests/test_float.sh" || FAIL=1
+
+# 10. The macOS paths with stand-ins: ffmpeg recorder, osascript pop-up, BSD-like tail and wc.
+bash "$REPO/tests/test_macos.sh" || FAIL=1
 
 [ "$FAIL" = 0 ] && echo "all tests passed" || { echo "some tests failed"; exit 1; }

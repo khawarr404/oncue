@@ -4,8 +4,8 @@ Thanks for helping. Small, focused pull requests are easiest to review.
 
 ## Most wanted
 
-- **macOS audio capture** (BlackHole + `ffmpeg -f avfoundation`), see
-  [platforms.md](skills/oncue/references/platforms.md).
+- **macOS**: reports from real calls (audio capture is new, see
+  [platforms.md](skills/oncue/references/platforms.md)), and the floating answer window.
 - **Windows audio capture** (WASAPI loopback via `soundcard` or `pyaudiowpatch`).
 - **PulseAudio-only Linux** (`parec` on the sink monitor).
 - Reports from Cursor, Codex, Gemini CLI, Copilot and Windsurf: does the `next-question.sh` loop hold up

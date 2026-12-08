@@ -7,6 +7,7 @@ PY=$(command -v python3)
 if ! "$PY" -c "import numpy" 2>/dev/null; then echo "SKIP listener test (python3 has no numpy)"; exit 0; fi
 WORK="$(mktemp -d)"
 export ONCUE_HOME="$WORK/home" ONCUE_NO_POPUP=1 ONCUE_PORT=$((20000 + RANDOM % 20000))
+export ONCUE_AUDIO=pipewire   # the pw-record path also when the tests run on macOS (test_macos.sh has the other)
 # The answerer must never reach a real model during tests: point it at a closed port.
 export ONCUE_PROVIDER=ollama ONCUE_OLLAMA_URL="http://127.0.0.1:9" ONCUE_LLM_TIMEOUT=2
 FAIL=0
@@ -58,8 +59,8 @@ grep -q "^\[..:..:..\] ME: " "$T" && pass "listen.py: mic stream" || fail "liste
 APID=$(cat "$H/run/answer.pid" 2>/dev/null)
 [ -n "$APID" ] && kill -0 "$APID" 2>/dev/null && ! grep -q "unrecognized arguments" "$H/run/listen.log" \
   && pass "up.sh --answer: answerer running, flag not passed to listen.py" || { fail "up.sh --answer"; cat "$WORK/up.out"; }
-grep -q "^floating window: not started (no desktop session" "$WORK/up.out" && [ ! -f "$H/run/float.pid" ] \
-  && pass "up.sh --float: skipped without a display, flag not passed to listen.py" || { fail "up.sh --float"; cat "$WORK/up.out"; }
+grep -q "^floating window: not started (" "$WORK/up.out" && [ ! -f "$H/run/float.pid" ] \
+  && pass "up.sh --float: skipped without a display (or on macOS), flag not passed to listen.py" || { fail "up.sh --float"; cat "$WORK/up.out"; }
 OUT=$(bash "$S/next-question.sh" 10)
 echo "$OUT" | grep -q "^QUESTION .*THEM: Sam, is the roadmap ready?" && pass "up.sh + next-question: question delivered" || { fail "next-question via up.sh"; echo "$OUT"; }
 
